@@ -1,9 +1,10 @@
-"""Regenerate the animated README figures: docs/img/hero.svg and docs/img/flow.svg.
+"""Regenerate the animated figures: docs/img/hero.svg and docs/img/ledger.svg.
 
     python docs/img/src/make_readme_svgs.py
 
 Pure SVG + CSS animation (GitHub renders it inside <img>, no scripts),
-light and dark via prefers-color-scheme.
+light and dark via prefers-color-scheme, still under prefers-reduced-motion.
+The logo is docs/img/src/logo-200.png, the dithered brain (make_logo.py).
 """
 import math
 import base64
@@ -12,10 +13,14 @@ from pathlib import Path
 
 OUT = Path(__file__).resolve().parents[1]
 STYLE = """
-  :root{--bg:#0b0d10;--ink:#e8eaee;--dim:#8b93a1;--line:#2a2f37;--trace:#c9ced6;--accent:#5aa9ff;--cursor:#ff7a45;--panel:#12151a}
-  @media (prefers-color-scheme: light){:root{--bg:#ffffff;--ink:#14171c;--dim:#5d6572;--line:#d9dde3;--trace:#3b424d;--accent:#1f6fd1;--cursor:#e2571f;--panel:#f5f7fa}}
-  text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  :root{--bg:#000000;--ink:#ecebe8;--dim:#8a8a90;--line:#26282c;--trace:#c9c9cf;--accent:#7fb8ff;--cursor:#ff7a2f;--panel:#0a0a0a}
+  @media (prefers-color-scheme: light){:root{--bg:#ffffff;--ink:#141414;--dim:#5d5d64;--line:#dcdcdc;--trace:#3b3b42;--accent:#1f6fd1;--cursor:#d9500f;--panel:#f6f6f6}}
+  text{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 """
+
+
+def esc(t):
+    return t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
 def trace(seed, w, h, n=600, spike=None):
@@ -50,16 +55,16 @@ def hero():
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Sema: EEG traces revealed by a playback cursor sweeping across them">
 <style>{STYLE}
   .bg{{fill:var(--bg)}} .lab{{fill:var(--dim);font-size:11px}}
-  .tr{{fill:none;stroke:var(--trace);stroke-width:1;opacity:.22}}
+  .tr{{fill:none;stroke:var(--trace);stroke-width:1;opacity:.2}}
   .tr.hi{{opacity:.95}}
   .seen{{transform-box:fill-box;transform-origin:0 0;animation:grow 7s linear infinite}}
   .cur{{stroke:var(--cursor);stroke-width:1.6;animation:sweep 7s linear infinite}}
   .band{{fill:var(--cursor);opacity:.10;animation:sweep 7s linear infinite}}
   .title{{fill:var(--ink);font-size:52px;font-weight:700;letter-spacing:18px}}
-  .sub{{fill:var(--dim);font-size:15px}} .acc{{fill:var(--accent)}}
-  .plate{{fill:var(--bg);opacity:.88}}
-  .logo{{animation:breathe 7s ease-in-out infinite;transform-origin:{W/2}px {H/2-66}px}}
-  @keyframes breathe{{0%,100%{{opacity:.92}}50%{{opacity:1;transform:scale(1.03)}}}}
+  .sub{{fill:var(--dim);font-size:15px}} .acc{{fill:var(--cursor)}}
+  .plate{{fill:var(--bg);opacity:.9}}
+  .logo{{image-rendering:pixelated;animation:breathe 7s ease-in-out infinite;transform-origin:{W/2}px {H/2-70}px}}
+  @keyframes breathe{{0%,100%{{opacity:.9}}50%{{opacity:1;transform:scale(1.03)}}}}
   @keyframes grow{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}
   @keyframes sweep{{from{{transform:translateX(110px)}}to{{transform:translateX({110 + span}px)}}}}
   @media (prefers-reduced-motion: reduce){{.seen,.cur,.band,.logo{{animation:none}}}}
@@ -69,66 +74,87 @@ def hero():
 {''.join(rowsvg)}
 <rect class="band" x="-14" y="28" width="28" height="{rows * gap}"/>
 <line class="cur" x1="0" y1="28" x2="0" y2="{28 + rows * gap}"/>
-<rect class="plate" x="{W/2-300}" y="{H/2-118}" width="600" height="218" rx="14"/>
-<image class="logo" href="data:image/png;base64,{logo}" x="{W/2-62}" y="{H/2-110}" width="124" height="87"/>
-<text class="title" x="{W/2+9}" y="{H/2+28}" text-anchor="middle">SEMA</text>
-<text class="sub" x="{W/2}" y="{H/2+62}" text-anchor="middle"><tspan class="acc">σῆμα</tspan> · an EEG workbench over MNE-Python, in the browser</text>
+<rect class="plate" x="{W/2-300}" y="{H/2-128}" width="600" height="228" rx="14"/>
+<image class="logo" href="data:image/png;base64,{logo}" x="{W/2-72}" y="{H/2-120}" width="144" height="101"/>
+<text class="title" x="{W/2+9}" y="{H/2+36}" text-anchor="middle">SEMA</text>
+<text class="sub" x="{W/2}" y="{H/2+68}" text-anchor="middle"><tspan class="acc">σῆμα</tspan> · an EEG workbench over MNE-Python, in the browser</text>
 </svg>"""
 
 
-def flow():
-    W, H = 1200, 250
-    steps = ["Load", "Filter", "Bad ch.", "ICA", "Epoch", "Evoked"]
-    x0, dx, y = 70, 150, 92
-    nodes, links = [], []
-    for i, s in enumerate(steps):
-        x = x0 + i * dx
-        nodes.append(
-            f'<g class="node" style="animation-delay:{i * 0.6:.1f}s"><rect x="{x-52}" y="{y-20}" width="104" height="40" rx="9"/>'
-            f'<text x="{x}" y="{y+5}" text-anchor="middle">{s}</text></g>'
+STEPS = [
+    ("load", "synthetic_raw.fif", "raw = mne.io.read_raw_fif('synthetic_raw.fif', preload=True)"),
+    ("montage", "standard_1020", "raw.set_montage('standard_1020')"),
+    ("filter", "1–40 Hz · FIR", "raw.filter(l_freq=1.0, h_freq=40.0)"),
+    ("notch", "60 Hz", "raw.notch_filter(freqs=[60.0])"),
+    ("ica", "20 comp · picard", "ica = ICA(n_components=20, method='picard').fit(raw)"),
+    ("exclude", "ICLabel: eye, muscle", "ica.exclude = [0, 3]; ica.apply(raw)"),
+    ("epochs", "−0.2 … 0.8 s", "epochs = mne.Epochs(raw, events, tmin=-0.2, tmax=0.8)"),
+    ("evoked", "average", "evoked = epochs.average()"),
+]
+
+
+def ledger():
+    """The ledger fills row by row while pipeline.py types itself alongside; then a branch forks."""
+    W, H, T = 1200, 430, 14.0  # T: loop length, seconds
+    t0, dt = 0.6, 1.25
+    pct = lambda t: f"{100 * t / T:.2f}"
+    end = pct(T - 0.7)
+    css, rows, code, clips = [], [], [], []
+    lx, ly, rh = 40, 86, 34
+    cx = 470
+    for i, (op, par, py) in enumerate(STEPS):
+        ta = t0 + i * dt
+        css.append(f"@keyframes r{i}{{0%,{pct(ta)}%{{opacity:0;transform:translateX(-8px)}}{pct(ta + .25)}%,{end}%{{opacity:1;transform:none}}100%{{opacity:0}}}}")
+        css.append(f"@keyframes c{i}{{0%,{pct(ta + .15)}%{{transform:scaleX(0)}}{pct(ta + .95)}%,100%{{transform:scaleX(1)}}}}")
+        css.append(f"@keyframes h{i}{{0%,{pct(ta)}%{{opacity:0}}{pct(ta + .1)}%{{opacity:1}}{pct(ta + dt)}%,100%{{opacity:0}}}}")
+        y = ly + i * rh
+        rows.append(
+            f'<g style="animation:r{i} {T}s infinite both">'
+            f'<rect class="row" x="{lx}" y="{y}" width="390" height="{rh - 6}" rx="4"/>'
+            f'<rect class="hot" x="{lx}" y="{y}" width="390" height="{rh - 6}" rx="4" style="animation:h{i} {T}s infinite both"/>'
+            f'<text class="n" x="{lx + 14}" y="{y + 19}">{i + 1:02d}</text>'
+            f'<text class="op" x="{lx + 48}" y="{y + 19}">{op}</text>'
+            f'<text class="par" x="{lx + 150}" y="{y + 19}">{esc(par)}</text>'
+            f'<text class="ok" x="{lx + 372}" y="{y + 19}" text-anchor="end">✓</text></g>'
         )
-        if i:
-            links.append(f'<line class="ln" x1="{x-dx+52}" y1="{y}" x2="{x-52}" y2="{y}"/>')
-    # a branch off ICA
-    bx = x0 + 3 * dx
-    links.append(f'<path class="ln dash" d="M{bx} {y+20} C {bx} {y+60}, {bx+40} {y+78}, {bx+100} {y+78}"/>')
-    nodes.append(f'<g class="node br" style="animation-delay:2.4s"><rect x="{bx+100}" y="{y+60}" width="150" height="36" rx="9"/>'
-                 f'<text x="{bx+175}" y="{y+83}" text-anchor="middle">branch: no ICA</text></g>')
-    ex = x0 + len(steps) * dx + 40
-    out = (f'<g class="node out" style="animation-delay:3.8s"><rect x="{ex-40}" y="{y-58}" width="200" height="116" rx="10"/>'
-           f'<text x="{ex-24}" y="{y-34}" class="code k">pipeline.py</text>'
-           f'<text x="{ex-24}" y="{y-12}" class="code">raw.filter(1, 40)</text>'
-           f'<text x="{ex-24}" y="{y+8}" class="code">ica.fit(raw)</text>'
-           f'<text x="{ex-24}" y="{y+28}" class="code">mne.Epochs(…)</text>'
-           f'<text x="{ex-24}" y="{y+48}" class="code">.average()</text></g>')
-    links.append(f'<line class="ln" x1="{x0+(len(steps)-1)*dx+52}" y1="{y}" x2="{ex-40}" y2="{y}"/>')
-    track = f"M{x0-52} {y} H{ex-40}"
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Each operation is recorded in a ledger; branches are allowed; the kept branch exports as pipeline.py">
+        clips.append(f'<clipPath id="cl{i}"><rect x="{cx + 40}" y="{y}" width="690" height="{rh}" style="transform-box:fill-box;transform-origin:0 0;animation:c{i} {T}s infinite both"/></clipPath>')
+        code.append(
+            f'<text class="ln" x="{cx + 16}" y="{y + 19}" style="animation:r{i} {T}s infinite both">{i + 1}</text>'
+            f'<text class="py" x="{cx + 44}" y="{y + 19}" clip-path="url(#cl{i})">{esc(py)}</text>'
+        )
+    n = len(STEPS)
+    tb = t0 + n * dt + .2
+    css.append(f"@keyframes br{{0%,{pct(tb)}%{{opacity:0;stroke-dashoffset:300}}{pct(tb + 1)}%,{end}%{{opacity:1;stroke-dashoffset:0}}100%{{opacity:0}}}}")
+    css.append(f"@keyframes run{{0%,{pct(tb + .6)}%{{opacity:0}}{pct(tb + 1)}%,{end}%{{opacity:1}}100%{{opacity:0}}}}")
+    fy, ey = ly + 2 * rh + 14, ly + n * rh + 18
+    branch = (f'<path class="fork" style="animation:br {T}s infinite both" stroke-dasharray="300" '
+              f'd="M{lx + 2} {fy} C {lx - 28} {fy + 40}, {lx - 28} {ey - 20}, {lx + 8} {ey}"/>'
+              f'<text class="alt" x="{lx + 18}" y="{ey + 5}" style="animation:run {T}s infinite both">branch b · filter 0.1–40 Hz · kept beside a</text>')
+    run = f'<text class="run" x="{cx + 16}" y="{ly + n * rh + 23}" style="animation:run {T}s infinite both">$ python pipeline.py   # the same evoked response, no Sema needed</text>'
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" role="img" aria-label="Each step in Sema adds a ledger row and the matching MNE line in pipeline.py; a branch keeps an alternative filter beside the original.">
 <style>{STYLE}
-  .bg{{fill:var(--bg)}}
-  .node rect{{fill:var(--panel);stroke:var(--line);stroke-width:1.2}}
-  .node text{{fill:var(--dim);font-size:14px}}
-  .node{{animation:lit 6s ease-in-out infinite}}
-  .node rect{{animation:litr 6s ease-in-out infinite;animation-delay:inherit}}
-  .br text{{font-style:italic}}
-  .code{{fill:var(--ink);font-size:12.5px}} .k{{fill:var(--accent);font-weight:700}}
-  .ln{{stroke:var(--line);stroke-width:1.5;fill:none}} .dash{{stroke-dasharray:5 4}}
-  .pulse{{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dasharray:40 2000;stroke-dashoffset:40;animation:run 6s linear infinite}}
-  .cap{{fill:var(--dim);font-size:13px}} .cap b{{fill:var(--ink)}}
-  @keyframes run{{0%{{stroke-dashoffset:40}}70%,100%{{stroke-dashoffset:-1060}}}}
-  @keyframes litr{{0%,8%{{stroke:var(--line)}}14%,85%{{stroke:var(--accent)}}100%{{stroke:var(--line)}}}}
-  @keyframes lit{{0%,100%{{opacity:.75}}14%,85%{{opacity:1}}}}
-  @media (prefers-reduced-motion: reduce){{.node,.node rect,.pulse{{animation:none}}}}
+  .bg{{fill:var(--bg)}} .panel{{fill:var(--panel);stroke:var(--line)}}
+  .hd{{fill:var(--dim);font-size:12px;letter-spacing:2px}}
+  .row{{fill:var(--panel);stroke:var(--line)}} .hot{{fill:none;stroke:var(--cursor);stroke-width:1.5}}
+  .n,.ln{{fill:var(--dim);font-size:12px}} .op{{fill:var(--ink);font-size:14px;font-weight:700}}
+  .par{{fill:var(--dim);font-size:13px}} .ok{{fill:var(--cursor);font-size:13px}}
+  .py{{fill:var(--trace);font-size:13.5px}} .run{{fill:var(--cursor);font-size:13.5px}}
+  .fork{{fill:none;stroke:var(--accent);stroke-width:1.4}} .alt{{fill:var(--accent);font-size:12.5px}}
+  {''.join(css)}
+  @media (prefers-reduced-motion: reduce){{*{{animation:none!important}}}}
 </style>
+<defs>{''.join(clips)}</defs>
 <rect class="bg" width="{W}" height="{H}" rx="14"/>
-{''.join(links)}
-<path class="pulse" d="{track}"/>
-{''.join(nodes)}
-{out}
-<text class="cap" x="{x0-52}" y="{H-22}">every step → a ledger entry (op, params, MNE version) · branch from any step · export the branch you keep as a runnable script</text>
+<text class="hd" x="{lx}" y="{ly - 22}">LEDGER · WHAT YOU CLICKED</text>
+<text class="hd" x="{cx}" y="{ly - 22}">PIPELINE.PY · WHAT SEMA EXPORTS</text>
+<rect class="panel" x="{cx}" y="{ly - 6}" width="{W - cx - 40}" height="{n * rh + 44}" rx="8"/>
+{''.join(rows)}
+{branch}
+{''.join(code)}
+{run}
 </svg>"""
 
 
 (OUT / "hero.svg").write_text(hero())
-(OUT / "flow.svg").write_text(flow())
-print("wrote", OUT / "hero.svg", OUT / "flow.svg")
+(OUT / "ledger.svg").write_text(ledger())
+print("wrote", OUT / "hero.svg", OUT / "ledger.svg")

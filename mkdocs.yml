@@ -8,18 +8,28 @@ docs_dir: docs
 site_dir: site
 
 nav:
-  - Home: index.md
+  - Why Sema: index.md
   - Guide: GUIDE.md
-  - Keyboard & commands: COMMANDS.md
+  - The interface:
+      - Why these tabs: tabs/index.md
+      - Home: tabs/home.md
+      - Clean: tabs/clean.md
+      - Decompose: tabs/decompose.md
+      - Epoch: tabs/epoch.md
+      - Localize: tabs/localize.md
+      - Export: tabs/export.md
+      - Views and the prep strip: tabs/views.md
+      - Keyboard & commands: COMMANDS.md
   - Methods:
       - MNE capability map: MNE_CAPABILITY_MAP.md
       - EEGLAB parity: EEGLAB_PARITY.md
       - Bulk RNA-seq: FORMAT_BULK_RNASEQ.md
       - snRNA-seq: FORMAT_SNRNASEQ.md
-  - Developers:
+  - Reference:
       - Architecture: ARCHITECTURE.md
       - Design rationale: DESIGN_RATIONALE.md
-  - Open the app ↗: https://a12n4v.github.io/sema/app/
+  - Live site ↗: https://a12n4v.github.io/sema/app/
+  - a12n4v ↗: https://a12n4v.github.io/
 
 not_in_nav: |
   CRITIC_REPORT.md
@@ -30,19 +40,19 @@ exclude_docs: |
 
 theme:
   name: material
-  logo: img/logo-brain.png
-  favicon: img/logo-brain.png
+  logo: img/logo-dither.png
+  favicon: img/favicon.png
   font: false
   palette:
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: black
-      accent: blue
+      primary: custom
+      accent: custom
       toggle: { icon: material/weather-sunny, name: Light theme }
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: white
-      accent: blue
+      primary: custom
+      accent: custom
       toggle: { icon: material/weather-night, name: Dark theme }
   features:
     - navigation.sections
