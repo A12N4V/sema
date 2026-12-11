@@ -1,4 +1,4 @@
-name: Bug
+name: "🐛 Bug"
 description: Something does the wrong thing, crashes, or draws the wrong picture.
 labels: [bug, triage]
 body:
@@ -6,7 +6,7 @@ body:
     id: workbench
     attributes:
       label: Workbench
-      options: [Sema (EEG / MEG / fNIRS), Plethos (bulk RNA-seq), Karyon (snRNA-seq), Launcher / format detection, Packaging / install]
+      options: [Sema (EEG / MEG / fNIRS), Plethos (bulk RNA-seq), Karyon (snRNA-seq), Launcher / format detection, Browser demo (github.io), Packaging / install]
     validations: { required: true }
   - type: textarea
     id: what
@@ -21,6 +21,12 @@ body:
       description: The synthetic samples on the launcher reproduce most things without sharing data. Say if yours needs a real file.
       placeholder: "1. Launcher → Bulk RNA-seq · dentate gyrus\n2. Set EXCLUDE to …\n3. Run 01 → 05"
     validations: { required: true }
+  - type: dropdown
+    id: script
+    attributes:
+      label: Does the exported pipeline.py show it too?
+      description: Export → pipeline.py and run it. This tells a Sema bug from an MNE one.
+      options: ["Yes, the script gives the same result", "No, only the app", "Did not try / not applicable"]
   - type: textarea
     id: log
     attributes:

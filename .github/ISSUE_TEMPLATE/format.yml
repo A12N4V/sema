@@ -1,4 +1,4 @@
-name: New data format or workflow
+name: "📂 New file format or workbench"
 description: Propose a fourth workbench, or a new input format for an existing one.
 labels: [format, enhancement, triage]
 body:

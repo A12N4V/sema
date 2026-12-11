@@ -1,4 +1,4 @@
-name: Method or statistics review
+name: "📐 Method or statistics review"
 description: A result is wrong in a way the code runs fine on. A test, a threshold, a model or a figure that misleads.
 labels: [method, triage]
 body:

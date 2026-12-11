@@ -13,7 +13,7 @@ The project needs scientists as much as programmers. A sharp method review is wo
 ## Ways in
 
 - **Review a method.** Read a format doc and tell us where the statistics are wrong or the defaults are badly chosen. Use the *Method or statistics review* issue form.
-- **Add an operation to Sema.** Decorate a function with `@sema.operation`; the form, the gating and the exported script line come from its signature (README → *Extending it*).
+- **Add an operation to Sema.** Decorate a function with `@sema.operation`; the form, the gating and the exported script line come from its signature ([guide → Extending it](docs/GUIDE.md#extending-it)).
 - **Add a stage or a figure to Plethos or Karyon.** Stages are read from the scripts' headers and the notebook's `##` headings, and parameters from the config file or cell. The workbench follows the source, so most changes are a change to `workflows/`. Figures are JSON specs drawn by `frontend/src/omics/figures/kinds.tsx`.
 - **Propose a new format.** A fourth workbench needs a workflow under `workflows/`, a detector rule in `frontend/src/lib/detect.ts`, and a format doc in the shape of the two RNA-seq ones. Open a *New data format or workflow* issue first.
 - **Pick up an issue** labelled `good first issue` or `help wanted`.

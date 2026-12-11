@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 250" width="1200" height="250" role="img" aria-label="Each operation is recorded in a ledger; branches are allowed; the kept branch exports as pipeline.py">
+<style>
+  :root{--bg:#0b0d10;--ink:#e8eaee;--dim:#8b93a1;--line:#2a2f37;--trace:#c9ced6;--accent:#5aa9ff;--cursor:#ff7a45;--panel:#12151a}
+  @media (prefers-color-scheme: light){:root{--bg:#ffffff;--ink:#14171c;--dim:#5d6572;--line:#d9dde3;--trace:#3b424d;--accent:#1f6fd1;--cursor:#e2571f;--panel:#f5f7fa}}
+  text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+  .bg{fill:var(--bg)}
+  .node rect{fill:var(--panel);stroke:var(--line);stroke-width:1.2}
+  .node text{fill:var(--dim);font-size:14px}
+  .node{animation:lit 6s ease-in-out infinite}
+  .node rect{animation:litr 6s ease-in-out infinite;animation-delay:inherit}
+  .br text{font-style:italic}
+  .code{fill:var(--ink);font-size:12.5px} .k{fill:var(--accent);font-weight:700}
+  .ln{stroke:var(--line);stroke-width:1.5;fill:none} .dash{stroke-dasharray:5 4}
+  .pulse{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round;stroke-dasharray:40 2000;stroke-dashoffset:40;animation:run 6s linear infinite}
+  .cap{fill:var(--dim);font-size:13px} .cap b{fill:var(--ink)}
+  @keyframes run{0%{stroke-dashoffset:40}70%,100%{stroke-dashoffset:-1060}}
+  @keyframes litr{0%,8%{stroke:var(--line)}14%,85%{stroke:var(--accent)}100%{stroke:var(--line)}}
+  @keyframes lit{0%,100%{opacity:.75}14%,85%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){.node,.node rect,.pulse{animation:none}}
+</style>
+<rect class="bg" width="1200" height="250" rx="14"/>
+<line class="ln" x1="122" y1="92" x2="168" y2="92"/><line class="ln" x1="272" y1="92" x2="318" y2="92"/><line class="ln" x1="422" y1="92" x2="468" y2="92"/><line class="ln" x1="572" y1="92" x2="618" y2="92"/><line class="ln" x1="722" y1="92" x2="768" y2="92"/><path class="ln dash" d="M520 112 C 520 152, 560 170, 620 170"/><line class="ln" x1="872" y1="92" x2="970" y2="92"/>
+<path class="pulse" d="M18 92 H970"/>
+<g class="node" style="animation-delay:0.0s"><rect x="18" y="72" width="104" height="40" rx="9"/><text x="70" y="97" text-anchor="middle">Load</text></g><g class="node" style="animation-delay:0.6s"><rect x="168" y="72" width="104" height="40" rx="9"/><text x="220" y="97" text-anchor="middle">Filter</text></g><g class="node" style="animation-delay:1.2s"><rect x="318" y="72" width="104" height="40" rx="9"/><text x="370" y="97" text-anchor="middle">Bad ch.</text></g><g class="node" style="animation-delay:1.8s"><rect x="468" y="72" width="104" height="40" rx="9"/><text x="520" y="97" text-anchor="middle">ICA</text></g><g class="node" style="animation-delay:2.4s"><rect x="618" y="72" width="104" height="40" rx="9"/><text x="670" y="97" text-anchor="middle">Epoch</text></g><g class="node" style="animation-delay:3.0s"><rect x="768" y="72" width="104" height="40" rx="9"/><text x="820" y="97" text-anchor="middle">Evoked</text></g><g class="node br" style="animation-delay:2.4s"><rect x="620" y="152" width="150" height="36" rx="9"/><text x="695" y="175" text-anchor="middle">branch: no ICA</text></g>
+<g class="node out" style="animation-delay:3.8s"><rect x="970" y="34" width="200" height="116" rx="10"/><text x="986" y="58" class="code k">pipeline.py</text><text x="986" y="80" class="code">raw.filter(1, 40)</text><text x="986" y="100" class="code">ica.fit(raw)</text><text x="986" y="120" class="code">mne.Epochs(…)</text><text x="986" y="140" class="code">.average()</text></g>
+<text class="cap" x="18" y="228">every step → a ledger entry (op, params, MNE version) · branch from any step · export the branch you keep as a runnable script</text>
+</svg>

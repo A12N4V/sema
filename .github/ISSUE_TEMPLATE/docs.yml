@@ -1,4 +1,4 @@
-name: Docs
+name: "📝 Docs"
 description: Something is missing, unclear or out of date in the README or docs/.
 labels: [documentation]
 body:
