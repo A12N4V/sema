@@ -1,6 +1,7 @@
 name: pages
 
-# The serverless Sema at https://a12n4v.github.io/sema/. No backend: EEG runs on
+# https://a12n4v.github.io/sema/: the documentation (MkDocs, docs/) at the root and the
+# serverless app at /sema/app/. No backend: EEG runs on
 # MNE-Python inside the visitor's browser (Pyodide, see backend/app/browser.py),
 # and the omics workbenches show a recorded run. That recording is too large for
 # git, so it lives on the release tagged `snapshot` as omics-snapshot.zip:
@@ -33,6 +34,10 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'mkdocs-material>=9.5'
       - name: omics snapshot (optional)
         env:
           GH_TOKEN: ${{ github.token }}
@@ -42,12 +47,12 @@ jobs:
           else
             echo "no snapshot release; omics workbenches will be empty"
           fi
-      - run: scripts/build_static.sh
+      - run: scripts/build_site.sh
         env:
-          SEMA_BASE: /sema/
+          SEMA_ROOT: /sema/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend/dist
+          path: site
 
   deploy:
     needs: build

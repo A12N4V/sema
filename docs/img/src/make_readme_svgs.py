@@ -6,6 +6,7 @@ Pure SVG + CSS animation (GitHub renders it inside <img>, no scripts),
 light and dark via prefers-color-scheme.
 """
 import math
+import base64
 import random
 from pathlib import Path
 
@@ -33,9 +34,10 @@ def trace(seed, w, h, n=600, spike=None):
 
 
 def hero():
-    W, H = 1200, 300
-    rows, top, gap = 8, 44, 30
-    names = ["Fp1", "Fz", "C3", "Cz", "C4", "P3", "Pz", "O1"]
+    W, H = 1200, 360
+    rows, top, gap = 10, 44, 30
+    logo = base64.b64encode((Path(__file__).parent / "logo-200.png").read_bytes()).decode()
+    names = ["Fp1", "Fp2", "Fz", "C3", "Cz", "C4", "P3", "Pz", "P4", "O1"]
     rowsvg = []
     for r in range(rows):
         d = trace(r * 7 + 3, W - 140, 10, spike=0.62)
@@ -56,18 +58,21 @@ def hero():
   .title{{fill:var(--ink);font-size:52px;font-weight:700;letter-spacing:18px}}
   .sub{{fill:var(--dim);font-size:15px}} .acc{{fill:var(--accent)}}
   .plate{{fill:var(--bg);opacity:.88}}
+  .logo{{animation:breathe 7s ease-in-out infinite;transform-origin:{W/2}px {H/2-66}px}}
+  @keyframes breathe{{0%,100%{{opacity:.92}}50%{{opacity:1;transform:scale(1.03)}}}}
   @keyframes grow{{from{{transform:scaleX(0)}}to{{transform:scaleX(1)}}}}
   @keyframes sweep{{from{{transform:translateX(110px)}}to{{transform:translateX({110 + span}px)}}}}
-  @media (prefers-reduced-motion: reduce){{.seen,.cur,.band{{animation:none}}}}
+  @media (prefers-reduced-motion: reduce){{.seen,.cur,.band,.logo{{animation:none}}}}
 </style>
 <defs><clipPath id="seen" clipPathUnits="userSpaceOnUse"><rect class="seen" x="0" y="-40" width="{span}" height="80"/></clipPath></defs>
 <rect class="bg" width="{W}" height="{H}" rx="14"/>
 {''.join(rowsvg)}
 <rect class="band" x="-14" y="28" width="28" height="{rows * gap}"/>
 <line class="cur" x1="0" y1="28" x2="0" y2="{28 + rows * gap}"/>
-<rect class="plate" x="{W/2-300}" y="{H/2-62}" width="600" height="112" rx="12"/>
-<text class="title" x="{W/2+9}" y="{H/2}" text-anchor="middle">SEMA</text>
-<text class="sub" x="{W/2}" y="{H/2+32}" text-anchor="middle"><tspan class="acc">σῆμα</tspan> · an EEG workbench over MNE-Python, in the browser</text>
+<rect class="plate" x="{W/2-300}" y="{H/2-118}" width="600" height="218" rx="14"/>
+<image class="logo" href="data:image/png;base64,{logo}" x="{W/2-62}" y="{H/2-110}" width="124" height="87"/>
+<text class="title" x="{W/2+9}" y="{H/2+28}" text-anchor="middle">SEMA</text>
+<text class="sub" x="{W/2}" y="{H/2+62}" text-anchor="middle"><tspan class="acc">σῆμα</tspan> · an EEG workbench over MNE-Python, in the browser</text>
 </svg>"""
 
 

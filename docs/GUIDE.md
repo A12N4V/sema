@@ -1,6 +1,6 @@
 # Sema guide
 
-The long version of the [README](../README.md): a walkthrough, how the pieces
+The long version of the [README](https://github.com/A12N4V/sema#readme): a walkthrough, how the pieces
 fit, the maths, extension points and the honest comparison with EEGLAB.
 
 ## Why it exists

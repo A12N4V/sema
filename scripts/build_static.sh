@@ -3,7 +3,7 @@
 # EEG runs on MNE-Python inside the browser (Pyodide); omics shows the
 # snapshot in frontend/public/snapshot/ (make it with scripts/snapshot_omics.py).
 #
-#   scripts/build_static.sh            # base /sema/ (https://<user>.github.io/sema/)
+#   scripts/build_static.sh            # base /sema/; Pages uses /sema/app/ via scripts/build_site.sh
 #   SEMA_BASE=/ scripts/build_static.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."

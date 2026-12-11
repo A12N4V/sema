@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: "▶ Try Sema in your browser"
-    url: https://a12n4v.github.io/sema/
+    url: https://a12n4v.github.io/sema/app/
     about: Check whether it already does what you need. Nothing is uploaded.
   - name: "🔐 Security problem"
     url: https://github.com/A12N4V/sema/security/advisories/new

@@ -5,21 +5,14 @@
 **Clean, explore and analyse EEG with [MNE-Python](https://mne.tools/), from a browser tab.**<br>
 Every click is a real MNE call. Every call is recorded. The session exports as the script that reproduces it.
 
-[![Try it in your browser](https://img.shields.io/badge/▶_try_it-in_your_browser-5aa9ff?style=for-the-badge)](https://a12n4v.github.io/sema/)
-[![Guide](https://img.shields.io/badge/read-the_guide-2a2f37?style=for-the-badge)](docs/GUIDE.md)
-[![Good first issues](https://img.shields.io/badge/good_first-issues-ff7a45?style=for-the-badge)](https://github.com/A12N4V/sema/labels/good%20first%20issue)
+[![Documentation](https://img.shields.io/badge/docs-a12n4v.github.io%2Fsema-2a2f37?style=for-the-badge&logo=materialformkdocs&logoColor=white)](https://a12n4v.github.io/sema/)
+[![Open the app](https://img.shields.io/badge/▶_open_the_app-in_your_browser-5aa9ff?style=for-the-badge)](https://a12n4v.github.io/sema/app/)
+[![Good first issues](https://img.shields.io/badge/contribute-good_first_issues-ff7a45?style=for-the-badge)](https://github.com/A12N4V/sema/labels/good%20first%20issue)
 
 [![check](https://github.com/A12N4V/sema/actions/workflows/check.yml/badge.svg)](https://github.com/A12N4V/sema/actions/workflows/check.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![Python](https://img.shields.io/badge/python-3.10–3.12-3776AB?logo=python&logoColor=white)](backend/pyproject.toml)
-[![MNE](https://img.shields.io/badge/MNE--Python-≥1.7-1c5a9c)](https://mne.tools/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![React](https://img.shields.io/badge/React_19-20232a?logo=react&logoColor=61DAFB)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![Tailwind](https://img.shields.io/badge/Tailwind_4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Pyodide](https://img.shields.io/badge/Pyodide-WebAssembly-654FF0?logo=webassembly&logoColor=white)](https://pyodide.org/)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](Dockerfile)
+[![Python 3.10–3.12](https://img.shields.io/badge/python-3.10–3.12-3776AB?logo=python&logoColor=white)](backend/pyproject.toml)
+[![MNE-Python](https://img.shields.io/badge/built_on-MNE--Python-1c5a9c)](https://mne.tools/)
 
 </div>
 
@@ -85,7 +78,7 @@ browser via WebAssembly, so data never has to leave the machine.
 
 ## Quick start
 
-**No install:** open the [browser demo](https://a12n4v.github.io/sema/) and load the synthetic sample.
+**No install:** [open the app](https://a12n4v.github.io/sema/app/) and load the synthetic sample. Documentation lives at [a12n4v.github.io/sema](https://a12n4v.github.io/sema/).
 
 **Locally** (needs Node 20+; Python is fetched for you by [`uv`](https://docs.astral.sh/uv/)):
 
@@ -137,6 +130,8 @@ frontend/   React + Vite + Tailwind: shell, panels, canvas plots
 scripts/    setup, check, static build, screenshots
 docs/       guide, architecture, design rationale, MNE capability map
 ```
+
+**Stack:** FastAPI + MNE-Python · React 19, TypeScript, Vite, Tailwind 4 · Pyodide (WebAssembly) for the in-browser build · Docker.
 
 Start here: [ARCHITECTURE.md](docs/ARCHITECTURE.md) ·
 [DESIGN_RATIONALE.md](docs/DESIGN_RATIONALE.md) ·
