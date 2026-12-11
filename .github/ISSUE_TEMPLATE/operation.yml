@@ -1,0 +1,46 @@
+name: "🧪 New operation"
+description: Wrap an MNE (or MNE-ecosystem) function so it gets a form, a ledger row and a line in pipeline.py.
+labels: [operation, enhancement, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Operations are the easiest way into the codebase. Most are one function
+        with the `@sema.operation` decorator (see `backend/app/core/extend.py`);
+        the form, the palette entry and the exported script line come from its
+        signature. Comment "I'll take it" and someone will help you through the first PR.
+  - type: input
+    id: call
+    attributes:
+      label: The MNE call
+      placeholder: "mne.preprocessing.compute_current_source_density(raw)"
+    validations: { required: true }
+  - type: dropdown
+    id: stage
+    attributes:
+      label: Stage
+      options: [Load & channels, Filter & repair, Annotate, ICA / decompose, Epochs & evoked, Time-frequency, Source, Connectivity, Export, Other]
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Why researchers need it
+      description: The analysis it unlocks, and how people do it today (a script, EEGLAB, Brainstorm).
+    validations: { required: true }
+  - type: textarea
+    id: params
+    attributes:
+      label: Parameters to expose
+      description: Which arguments belong in the form, with sensible defaults. Leave the rest at MNE's defaults.
+      placeholder: "lambda2: float = 1e-5\nstiffness: int = 4"
+  - type: textarea
+    id: figure
+    attributes:
+      label: What should the user see afterwards
+      description: Which view changes, or a new figure. A sketch or an MNE plot reference is plenty.
+  - type: checkboxes
+    id: take
+    attributes:
+      label: Contribution
+      options:
+        - label: I would like to implement this (first-timers welcome).

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ThemeToggle } from "../ui/ThemeToggle";
 import {
   ChevronDown, ChevronUp, FileCode2, FileDown, FolderOpen, Loader2, Lock,
   Menu, Search, Settings2, Table2,
@@ -25,15 +26,15 @@ import { Mark } from "../ui/Brand";
  * its tab when `make_epochs`, `average_epochs` and `compute_tfr` landed; before
  * that it would have been an 80%-grey ribbon, which is worse than no ribbon.
  */
-type Tab = "home" | "clean" | "decompose" | "epochs" | "source" | "view" | "export";
+type Tab = "home" | "clean" | "decompose" | "epochs" | "source" | "export";
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "home", label: "Home" },
   { id: "clean", label: "Clean" },
   { id: "decompose", label: "Decompose" },
-  { id: "epochs", label: "Epochs" },
-  { id: "source", label: "Source" },
-  { id: "view", label: "View" },
+  // verbs, so they never read as the Epochs / Source containers in the bottom strip
+  { id: "epochs", label: "Epoch" },
+  { id: "source", label: "Localize" },
   { id: "export", label: "Export" },
 ];
 
@@ -98,12 +99,7 @@ export function Ribbon({ onNewSession }: { onNewSession: () => void }) {
                 onClick={() => (tab === t.id ? collapse() : pick(t.id))}
                 aria-selected={tab === t.id && open}
                 role="tab"
-                className={clsx(
-                  "shrink-0 rounded-t-sm px-2.5 text-sm transition-colors",
-                  tab === t.id && open
-                    ? "bg-panel font-medium text-fg"
-                    : "text-fg-faint hover:bg-panel-2/60 hover:text-fg-dim",
-                )}
+                className="tab"
               >
                 {t.label}
               </button>
@@ -121,6 +117,7 @@ export function Ribbon({ onNewSession }: { onNewSession: () => void }) {
           <span className="mono text-2xs max-[900px]:hidden">⌘K</span>
         </button>
         <SessionChip />
+        <ThemeToggle />
         <button onClick={onNewSession} title="Open another recording" aria-label="New session"
                 className="flex shrink-0 items-center px-2 text-fg-faint transition-colors hover:text-fg">
           <FolderOpen size={14} />
@@ -143,7 +140,6 @@ export function Ribbon({ onNewSession }: { onNewSession: () => void }) {
           {tab === "decompose" && <DecomposeTab />}
           {tab === "epochs" && <EpochsTab />}
           {tab === "source" && <SourceTab />}
-          {tab === "view" && <ViewTab />}
           {tab === "export" && <ExportTab />}
         </div>
       )}
@@ -231,7 +227,7 @@ function Field({
           onKeyDown={(e) => e.key === "Enter" && onEnter?.()}
           inputMode="decimal"
           style={{ width }}
-          className="mono bg-transparent text-xs outline-none"
+          className="mono bg-transparent text-xs"
         />
         {suffix && <span className="text-2xs text-fg-faint">{suffix}</span>}
       </span>
@@ -248,7 +244,7 @@ function Select({ label, value, onChange, options }: {
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mono rounded-xs border border-seam bg-bg px-1.5 py-1 text-xs outline-none focus:border-accent"
+        className="mono rounded-xs border border-seam bg-bg px-1.5 py-1 text-xs focus:border-accent"
       >
         {options.map((o) => <option key={o} value={o}>{o}</option>)}
       </select>
@@ -589,54 +585,6 @@ function SourceTab() {
         <span className="self-end pb-1 text-2xs text-fg-faint max-[900px]:hidden">
           fsaverage · first run downloads ~770 MB
         </span>
-      </Group>
-    </>
-  );
-}
-
-function ViewTab() {
-  const theme = useStore((s) => s.theme);
-  const setTheme = useStore((s) => s.setTheme);
-  const windowDuration = useStore((s) => s.windowDuration);
-  const setWindow = useStore((s) => s.setWindow);
-  const windowStart = useStore((s) => s.windowStart);
-  const maximized = useStore((s) => s.maximized);
-  const setMaximized = useStore((s) => s.setMaximized);
-
-  return (
-    <>
-      <Group label="Window">
-        {[2, 5, 10, 20, 30, 60].map((d) => (
-          <button
-            key={d}
-            onClick={() => setWindow(windowStart, d)}
-            className={clsx("mono self-end rounded-xs border px-2 py-1 text-xs transition-colors",
-              Math.abs(windowDuration - d) < 0.01
-                ? "border-accent/50 bg-accent/10 text-accent"
-                : "border-seam text-fg-dim hover:bg-panel-2 hover:text-fg")}
-          >
-            {d}s
-          </button>
-        ))}
-      </Group>
-      <Group label="Panes">
-        <Btn onClick={() => setMaximized(maximized ? null : "waveform")}>
-          {maximized ? "Restore" : "Maximize waveform"}
-        </Btn>
-      </Group>
-      <Group label="Theme">
-        {(["system", "light", "dark"] as const).map((tv) => (
-          <button
-            key={tv}
-            onClick={() => setTheme(tv)}
-            className={clsx("self-end rounded-xs border px-2 py-1 text-xs capitalize transition-colors",
-              theme === tv
-                ? "border-accent/50 bg-accent/10 text-accent"
-                : "border-seam text-fg-dim hover:bg-panel-2 hover:text-fg")}
-          >
-            {tv}
-          </button>
-        ))}
       </Group>
     </>
   );

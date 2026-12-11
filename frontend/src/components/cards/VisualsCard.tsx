@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState, type ReactNode } from "react";
+import clsx from "clsx";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RotateCcw, RotateCw, Move3d, MoveHorizontal } from "lucide-react";
 import { Panel, DataGate } from "../panels/Panel";
 import { usePanelData } from "../panels/usePanelData";
@@ -6,7 +7,8 @@ import { RenderedImage } from "./RenderedImage";
 import { Segmented } from "../ui/primitives";
 import { LinePlot, type Series, type VBand } from "../../lib/plot/LinePlot";
 import { Heatmap } from "../../lib/plot/Heatmap";
-import { api, type PSDResult, type BandPowerResult } from "../../api/client";
+import { api, type PSDResult, type BandPowerResult, type PSDCompare } from "../../api/client";
+import { paint } from "../../lib/plot/paint";
 import { useStore } from "../../store/store";
 import { useSignatureKey } from "../../store/useSignatureKey";
 import { FRAME_SIZE } from "../../lib/figures";
@@ -27,12 +29,13 @@ import { FRAME_SIZE } from "../../lib/figures";
  * read out values under the pointer. A figure you can only look at is a
  * screenshot.
  */
-export type VisualTab = "topo" | "field3d" | "spectrum" | "bandpower";
+export type VisualTab = "topo" | "field3d" | "spectrum" | "compare" | "bandpower";
 
 const TABS: { value: VisualTab; label: string }[] = [
   { value: "topo", label: "Topography" },
   { value: "field3d", label: "3D field" },
   { value: "spectrum", label: "Spectrum" },
+  { value: "compare", label: "Before/after" },
   { value: "bandpower", label: "Band power" },
 ];
 
@@ -45,7 +48,15 @@ export function VisualsCard({
   initialTab?: VisualTab;
   title?: string;
 } = {}) {
-  const [tab, setTab] = useState<VisualTab>(initialTab);
+  // a "show me what that step did" request switches this card to Before/after,
+  // including when the request is what brought us to this page (first card wins)
+  const compareTick = useStore((s) => s.compareTick);
+  const takeCompare = useStore((s) => s.takeCompare);
+  const [claimed] = useState(() => paneId !== "visuals-b" && useStore.getState().comparePending);
+  const [tab, setTab] = useState<VisualTab>(claimed ? "compare" : initialTab);
+  const [seenTick, setSeenTick] = useState(compareTick);
+  if (compareTick !== seenTick) { setSeenTick(compareTick); setTab("compare"); }
+  useEffect(() => { if (claimed) takeCompare(); }, [claimed, takeCompare]);
 
   return (
     <Panel
@@ -56,6 +67,7 @@ export function VisualsCard({
       {tab === "topo" && <TopographyBody />}
       {tab === "field3d" && <Field3DBody />}
       {tab === "spectrum" && <SpectrumBody />}
+      {tab === "compare" && <CompareBody />}
       {tab === "bandpower" && <BandPowerBody />}
     </Panel>
   );
@@ -271,6 +283,109 @@ function SpectrumBody() {
           )}
         </DataGate>
       </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------ before/after */
+const BAND_GLYPH: Record<string, string> = { delta: "δ", theta: "θ", alpha: "α", beta: "β", gamma: "γ" };
+
+/**
+ * What did that step do? The mean spectrum (over the channels both states
+ * share) before and after one processing step, rebuilt by replaying the
+ * ledger, so any step on the branch can be inspected, not only the last. The
+ * band chips put the answer in words, since "the γ band dropped 12 dB" is
+ * what a reviewer asks, and the step picker makes every ledger entry
+ * auditable after the fact.
+ */
+function CompareBody() {
+  const session = useStore((s) => s.session);
+  const themeTick = useStore((s) => s.themeTick);
+  const id = session?.session_id;
+  const sigKey = useSignatureKey();
+  const asked = useStore((s) => s.compareSeq);
+  const compareTick = useStore((s) => s.compareTick);
+  const [seq, setSeq] = useState<number | undefined>(asked ?? undefined);
+  const [seenTick, setSeenTick] = useState(compareTick);
+  if (compareTick !== seenTick) { setSeenTick(compareTick); setSeq(asked ?? undefined); }
+  const [baseline, setBaseline] = useState<"previous" | "original">("previous");
+
+  const { data, state, error } = usePanelData<PSDCompare>(
+    () => api.psdCompare(id!, seq, baseline),
+    [id, sigKey, seq, baseline],
+    { enabled: !!id, label: "Before/after" },
+  );
+
+  const series = useMemo<Series[]>(() => {
+    if (!data?.step) return [];
+    const p = paint(themeTick);
+    const x = data.freqs;
+    // two lines only: a spread band per state read as two more curves in testing
+    return [
+      { id: "before", x, y: data.before.mean, color: p.textDim, width: 1.4, dash: [4, 3] },
+      { id: "after", x, y: data.after.mean, color: p.accent, width: 1.8 },
+    ];
+  }, [data, themeTick]);
+
+  const bands = Object.entries(data?.band_change_db ?? {});
+  const biggest = bands.reduce<[string, number] | null>((m, b) => (!m || Math.abs(b[1]) > Math.abs(m[1]) ? b : m), null);
+  const x0 = data?.freqs.length ? Math.max(0.5, data.freqs[0]) : 1;
+  const x1 = data?.freqs.length ? data.freqs[data.freqs.length - 1] : 45;
+
+  return (
+    <div className="flex h-full flex-col">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-seam px-2 py-1">
+        <select
+          aria-label="Processing step to inspect"
+          value={seq ?? ""}
+          onChange={(e) => setSeq(e.target.value ? Number(e.target.value) : undefined)}
+          className="mono h-6 max-w-[14rem] truncate rounded-xs border border-seam bg-bg px-1 text-2xs text-fg outline-none focus:border-accent/60"
+        >
+          <option value="">latest step</option>
+          {(data?.steps ?? []).slice().reverse().map((st) => (
+            <option key={st.seq} value={st.seq}>#{st.seq} {st.label}</option>
+          ))}
+        </select>
+        <Segmented
+          size="xs"
+          value={baseline}
+          onChange={setBaseline}
+          options={[{ value: "previous", label: "vs previous" }, { value: "original", label: "vs original" }]}
+        />
+        {data?.step && <span className="mono ml-auto text-2xs text-fg-faint">{data.n_channels} ch</span>}
+      </div>
+      <div className="min-h-0 flex-1">
+        <DataGate state={state} error={error} emptyHint="Replaying the step…">
+          {data && !data.step && (
+            <div className="flex h-full items-center justify-center p-4 text-center text-xs text-fg-dim">
+              Nothing has changed the signal yet. Apply a filter, notch, re-reference or ICA and this shows what it did to the spectrum.
+            </div>
+          )}
+          {data?.step && (
+            <LinePlot series={series} xDomain={[x0, x1]} logX xLabel="Hz" yLabel="dB µV²/Hz" bands={PSD_BANDS} />
+          )}
+        </DataGate>
+      </div>
+      {data?.step && (
+        <div className="shrink-0 border-t border-seam px-2 py-1.5 text-2xs">
+          <div className="mono flex flex-wrap items-center gap-x-3 gap-y-1 text-fg-dim">
+            <span className="flex items-center gap-1"><span className="inline-block w-4 border-t border-dashed border-fg-dim" /> before · {data.before_label}</span>
+            <span className="flex items-center gap-1"><span className="inline-block w-4 border-t-2 border-accent" /> after · {data.after_label}</span>
+          </div>
+          <div className="mono mt-1 flex flex-wrap gap-1">
+            {bands.map(([b, d]) => (
+              <span
+                key={b}
+                title={`${b}: mean power ${d > 0 ? "rose" : "fell"} ${Math.abs(d).toFixed(1)} dB`}
+                className={clsx("rounded-xs border px-1.5 py-0.5 tabular-nums",
+                  biggest && b === biggest[0] && Math.abs(d) >= 1 ? "border-accent/60 text-accent" : "border-seam text-fg-dim")}
+              >
+                {BAND_GLYPH[b] ?? b} {Math.abs(d) < 0.05 ? "±0" : `${d > 0 ? "+" : "−"}${Math.abs(d).toFixed(1)}`} dB
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

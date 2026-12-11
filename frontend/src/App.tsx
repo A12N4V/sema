@@ -3,9 +3,11 @@ import { Loader2 } from "lucide-react";
 import { Toaster, toast } from "sonner";
 import { Connect } from "./components/shell/Connect";
 import { Workspace } from "./components/shell/Workspace";
+import { OmicsApp } from "./omics/App";
 import { Settings } from "./components/shell/Settings";
 import { CommandPalette } from "./components/ops/CommandPalette";
 import { api } from "./api/client";
+import { epochAt, trialEvent, trialFrom, trialStart } from "./lib/epochClock";
 import { useStore } from "./store/store";
 import { useRoute, navigate, sessionPath, PAGES } from "./lib/router";
 
@@ -60,6 +62,11 @@ function App() {
       if (e.key === "Escape" && s.maximized) { e.preventDefault(); s.setMaximized(null); return; }
 
       if (e.key === " ") { e.preventDefault(); s.setPlaying(!s.playing); }
+      else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && !e.shiftKey && s.clockMode === "trials" && s.epochsClock) {
+        e.preventDefault();
+        const j = trialFrom(s.epochsClock, s.t, e.key === "ArrowRight" ? 1 : -1);
+        if (j !== null) s.seekTo(trialEvent(s.epochsClock, j));
+      }
       else if (e.key === "ArrowRight") { e.preventDefault(); if (e.shiftKey) s.nudgeCursor(1); else s.pageWindow(1); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); if (e.shiftKey) s.nudgeCursor(-1); else s.pageWindow(-1); }
       else if (e.key === "]") s.setWindow(s.windowStart, Math.min(60, s.windowDuration * 1.5));
@@ -92,7 +99,14 @@ function App() {
       const dt = (now - last) / 1000;
       last = now;
       const s = useStore.getState();
-      const next = s.t + dt * s.speed;
+      let next = s.t + dt * s.speed;
+      // on a trial container, play runs through the trials and skips the gaps,
+      // so every frame of playback has something to show in the epoch views
+      if (s.clockMode === "trials" && s.epochsClock && !epochAt(s.epochsClock, next)) {
+        const j = trialFrom(s.epochsClock, next, 0);
+        if (j === null) { s.setPlaying(false); return; }
+        next = trialStart(s.epochsClock, j);
+      }
       if (next >= (s.session?.duration_seconds ?? 0)) { s.setPlaying(false); return; }
       s.setCursor(next);
       if (next > s.windowStart + s.windowDuration * 0.85) s.setWindow(next - s.windowDuration * 0.5);
@@ -107,7 +121,9 @@ function App() {
 
   return (
     <div className="flex h-full w-full flex-col overflow-hidden bg-bg">
-      {inWorkspace ? (
+      {route.name === "omics" ? (
+        <OmicsApp workflow={route.workflow} routeRun={route.runId} />
+      ) : inWorkspace ? (
         <Workspace page={route.page} onNewSession={newSession} />
       ) : loadingSession ? (
         <div className="flex h-full flex-col items-center justify-center gap-3 text-fg-dim">

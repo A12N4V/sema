@@ -144,7 +144,7 @@ describe("responsive branches", () => {
     setSituation("fresh");
     renderAt(1400, <Ribbon onNewSession={() => {}} />);
     // Home, Clean, Decompose, Epochs, Source, View, Export
-    expect(screen.getAllByRole("tab")).toHaveLength(7);
+    expect(screen.getAllByRole("tab")).toHaveLength(6);
     expect(screen.getByLabelText("Settings")).toBeDefined();
     expect(screen.getByLabelText("New session")).toBeDefined();
   });

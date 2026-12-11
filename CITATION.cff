@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use Sema in your research, please cite it and MNE-Python."
+title: "Sema: a reproducible EEG workbench over MNE-Python"
+type: software
+authors:
+  - family-names: Sharma
+    given-names: Arnav
+version: 1.0.0
+license: MIT
+repository-code: "https://github.com/A12N4V/sema"
+url: "https://a12n4v.github.io/sema/"
+keywords: [EEG, MEG, MNE-Python, neuroscience, reproducibility, provenance, WebAssembly]
+references:
+  - type: article
+    title: "MEG and EEG data analysis with MNE-Python"
+    authors:
+      - family-names: Gramfort
+        given-names: Alexandre
+      - family-names: Luessi
+        given-names: Martin
+      - family-names: Larson
+        given-names: Eric
+      - family-names: Engemann
+        given-names: Denis A.
+      - family-names: Strohmeier
+        given-names: Daniel
+      - family-names: Brodbeck
+        given-names: Christian
+      - family-names: Goj
+        given-names: Roman
+      - family-names: Jas
+        given-names: Mainak
+      - family-names: Brooks
+        given-names: Teon
+      - family-names: Parkkonen
+        given-names: Lauri
+      - family-names: Hämäläinen
+        given-names: Matti
+    journal: "Frontiers in Neuroscience"
+    volume: 7
+    start: 267
+    year: 2013
+    doi: "10.3389/fnins.2013.00267"

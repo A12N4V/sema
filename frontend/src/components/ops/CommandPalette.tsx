@@ -10,6 +10,7 @@ import { ParamForm, type JsonSchema } from "./ParamForm";
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const caps = useCapabilities();
   const [ops, setOps] = useState<OpSchema[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<OpSchema | null>(null);
   const [busy, setBusy] = useState(false);
@@ -22,11 +23,12 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     api.listOps().then((r) => {
       setOps(r.operations);
+      setLoaded(true);
       if (paletteOpId) {
         const op = r.operations.find((o) => o.id === paletteOpId);
         if (op) setSelected(op);
       }
-    }).catch(() => setOps([]));
+    }).catch(() => { setOps([]); setLoaded(true); });
     const t = setTimeout(() => inputRef.current?.focus(), 30);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -76,7 +78,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       <div className="pop flex max-h-[80vh] w-[560px] max-w-[92vw] flex-col overflow-hidden" onMouseDown={(e) => e.stopPropagation()}>
         <header className="flex items-center gap-2 border-b border-seam px-3 py-2">
           {selected ? (
-            <button onClick={() => setSelected(null)} className="rounded-xs p-0.5 text-fg-faint hover:text-fg">
+            <button onClick={() => setSelected(null)} aria-label="Back" className="rounded-xs p-0.5 text-fg-faint hover:text-fg">
               <ChevronLeft size={15} />
             </button>
           ) : null}
@@ -88,10 +90,10 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Run an operation…"
-              className="flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-fg-faint"
+              className="flex-1 bg-transparent text-sm text-fg placeholder:text-fg-faint"
             />
           )}
-          <button onClick={onClose} className="rounded-xs p-0.5 text-fg-faint hover:bg-panel-2 hover:text-fg">
+          <button onClick={onClose} aria-label="Close" className="rounded-xs p-0.5 text-fg-faint hover:bg-panel-2 hover:text-fg">
             <X size={15} />
           </button>
         </header>
@@ -108,7 +110,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           </div>
         ) : (
           <div className="overflow-y-auto py-1">
-            {groups.length === 0 && <p className="px-4 py-6 text-center text-xs text-fg-faint">No matching operations.</p>}
+            {groups.length === 0 && <p className="px-4 py-6 text-center text-xs text-fg-faint">{loaded ? "No matching operations." : "Loading operations…"}</p>}
             {groups.map(([stage, list]) => (
               <div key={stage} className="mb-1">
                 <div className="px-3 pb-0.5 pt-2 text-2xs uppercase tracking-wide text-fg-faint">{stage}</div>

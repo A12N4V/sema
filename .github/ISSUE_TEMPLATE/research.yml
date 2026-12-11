@@ -1,0 +1,42 @@
+name: "🔬 Research use case"
+description: Tell us about your study, what Sema already covers and what stops you from using it end to end.
+labels: [research, triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        These issues decide the roadmap. No code needed; describe the study as
+        you would to a colleague. Do not attach participant data.
+  - type: dropdown
+    id: modality
+    attributes:
+      label: Modality
+      multiple: true
+      options: [Scalp EEG, MEG, iEEG / sEEG / ECoG, fNIRS, Eye tracking, Other]
+    validations: { required: true }
+  - type: textarea
+    id: study
+    attributes:
+      label: The study
+      description: Paradigm, number of participants and channels, file format, and the analysis you report.
+      placeholder: "Auditory oddball, 30 participants, 64-ch BioSemi .bdf; P300 amplitude at Pz, cluster permutation test"
+    validations: { required: true }
+  - type: textarea
+    id: today
+    attributes:
+      label: How you do it today
+      description: Tools and the step that takes the longest or is hardest to reproduce.
+    validations: { required: true }
+  - type: textarea
+    id: blocker
+    attributes:
+      label: What stops you using Sema for it
+      description: A missing step, a file it cannot read, a figure you need for the paper, scale, anything.
+    validations: { required: true }
+  - type: checkboxes
+    id: follow
+    attributes:
+      label: Follow-up
+      options:
+        - label: I can share a small public or synthetic sample that shows the case.
+        - label: I would be happy to test a fix.

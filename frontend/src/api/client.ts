@@ -1,7 +1,10 @@
 // Typed fetch wrappers over the Sema backend. All calls go through the
 // relative `/api` path: Vite proxies it in dev, same-origin in prod.
 
-const BASE = "";
+// Same origin by default (Vite proxies /api in dev; FastAPI serves the app in
+// a container). A static build hosted apart from its API (GitHub Pages) sets
+// VITE_API_ORIGIN at build time, e.g. https://<space>.hf.space.
+const BASE = (import.meta.env?.VITE_API_ORIGIN ?? "").replace(/\/$/, "");
 
 export interface SessionInfo {
   session_id: string;
@@ -80,6 +83,19 @@ export interface PSDResult {
 export interface BandPowerResult {
   channels: string[];
   bands: Record<string, number[]>;
+}
+
+/** One processing step's spectrum against its baseline (the before/after card). */
+export interface PSDCompare {
+  freqs: number[];
+  before: { mean: number[]; lo: number[]; hi: number[] };
+  after: { mean: number[]; lo: number[]; hi: number[] };
+  before_label: string;
+  after_label: string;
+  step: LedgerEntry | null;
+  steps: { seq: number; label: string }[];
+  band_change_db: Record<string, number>;
+  n_channels: number;
 }
 
 export interface LedgerEntry {
@@ -382,6 +398,8 @@ export const api = {
   // --- spectral ---
   psd: (id: string, fmin = 1, fmax = 45, channels?: string[]) =>
     req<PSDResult>(`/api/sessions/${id}/spectral/psd`, j({ fmin, fmax, channels })),
+  psdCompare: (id: string, seq?: number, baseline: "previous" | "original" = "previous") =>
+    req<PSDCompare>(`/api/sessions/${id}/spectral/psd-compare?baseline=${baseline}${seq ? `&seq=${seq}` : ""}`),
   bandPower: (id: string) => req<BandPowerResult>(`/api/sessions/${id}/spectral/band-power`),
   bandTopomap: (id: string, band: string, channels?: string[]) =>
     req<{ band: string; png_base64: string }>(`/api/sessions/${id}/spectral/band-topomap`, j({ band, channels })),

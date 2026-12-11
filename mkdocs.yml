@@ -1,0 +1,82 @@
+site_name: Sema
+site_description: A reproducible EEG workbench over MNE-Python, in the browser.
+site_url: https://a12n4v.github.io/sema/
+repo_url: https://github.com/A12N4V/sema
+repo_name: A12N4V/sema
+edit_uri: edit/main/docs/
+docs_dir: docs
+site_dir: site
+
+nav:
+  - Why Sema: index.md
+  - Guide: GUIDE.md
+  - The interface:
+      - Why these tabs: tabs/index.md
+      - Home: tabs/home.md
+      - Clean: tabs/clean.md
+      - Decompose: tabs/decompose.md
+      - Epoch: tabs/epoch.md
+      - Localize: tabs/localize.md
+      - Export: tabs/export.md
+      - Views and the prep strip: tabs/views.md
+      - Keyboard & commands: COMMANDS.md
+  - Methods:
+      - MNE capability map: MNE_CAPABILITY_MAP.md
+      - EEGLAB parity: EEGLAB_PARITY.md
+      - Bulk RNA-seq: FORMAT_BULK_RNASEQ.md
+      - snRNA-seq: FORMAT_SNRNASEQ.md
+  - Reference:
+      - Architecture: ARCHITECTURE.md
+      - Design rationale: DESIGN_RATIONALE.md
+  - Live site ↗: https://a12n4v.github.io/sema/app/
+  - a12n4v ↗: https://a12n4v.github.io/
+
+not_in_nav: |
+  CRITIC_REPORT.md
+
+exclude_docs: |
+  img/src/
+  img/omics/src/
+
+theme:
+  name: material
+  logo: img/logo-dither.png
+  favicon: img/favicon.png
+  font: false
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-sunny, name: Light theme }
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: { icon: material/weather-night, name: Dark theme }
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - content.code.copy
+    - content.action.edit
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+extra_css:
+  - stylesheets/extra.css
+
+validation:
+  links: { not_found: info, unrecognized_links: info, anchors: info }

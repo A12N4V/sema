@@ -53,3 +53,29 @@ export function recordingTimeOf(clock: EpochsClock | null | undefined,
   if (!clock || index < 0 || index >= clock.onsets.length) return null;
   return clock.onsets[index] - clock.tmin + latency;
 }
+
+/** Recording time at which trial `i` starts (its tmin; `onsets` already include it). */
+export const trialStart = (clock: EpochsClock, i: number) => clock.onsets[i];
+/** Recording time of trial `i`'s event (latency 0). */
+export const trialEvent = (clock: EpochsClock, i: number) => clock.onsets[i] - clock.tmin;
+
+/**
+ * The trial to go to from recording time `t`, stepping `dir` trials. Inside a
+ * trial, ±1 is the neighbour; between trials, +1 is the next one and −1 the
+ * one before. `dir = 0` means "the trial at or after t" (play uses it to skip
+ * the gaps). Null when there is nowhere to go.
+ */
+export function trialFrom(clock: EpochsClock | null | undefined, t: number, dir: -1 | 0 | 1): number | null {
+  if (!clock || !clock.onsets.length) return null;
+  const hit = epochAt(clock, t);
+  const n = clock.onsets.length;
+  if (hit) {
+    const j = hit.index + dir;
+    return j >= 0 && j < n ? j : null;
+  }
+  // first trial starting after t
+  let next = n;
+  for (let i = 0; i < n; i++) if (trialStart(clock, i) > t) { next = i; break; }
+  const j = dir < 0 ? next - 1 : next;
+  return j >= 0 && j < n ? j : null;
+}
