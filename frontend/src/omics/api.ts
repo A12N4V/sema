@@ -49,7 +49,7 @@ const post = <T,>(path: string, body?: unknown) =>
   j<T>(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
 
 /** The omics sub-app, on Sema's API origin (see api/client.ts). */
-const OMICS = `${(import.meta.env.VITE_API_ORIGIN ?? "").replace(/\/$/, "")}/omics/api`;
+const OMICS = `${(import.meta.env?.VITE_API_ORIGIN ?? "").replace(/\/$/, "")}/omics/api`;
 
 const qs = (o: Record<string, string | undefined | null>) => {
   const p = Object.entries(o).filter(([, v]) => v != null && v !== "") as [string, string][];
