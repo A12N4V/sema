@@ -10,6 +10,7 @@ import { navigate } from "../../lib/router";
 import { useStore } from "../../store/store";
 import { Mark } from "../ui/Brand";
 import { SignalField } from "../ui/SignalField";
+import { STATIC } from "../../static/boot";
 
 const FORMATS = "EDF · BDF · GDF · FIF · BrainVision · EEGLAB · CNT · EGI · Persyst · SNIRF · CTF · KIT · EyeLink · Curry";
 const OMICS_FORMATS = "counts table + sample sheet (bulk) · CellBender / 10x .h5, .h5ad (single-nucleus)";
@@ -52,7 +53,8 @@ export function Connect() {
     Promise.all([api.datasetCatalog(), api.listOps(), api.recent().catch(() => ({ recent: [] }))])
       .then(([ds, ops, rec]) => {
         if (!live) return;
-        setDatasets(ds.datasets);
+        // the browser demo cannot reach the MNE dataset mirrors (no CORS), so don't offer them
+        setDatasets(STATIC ? [] : ds.datasets);
         // read from the registry, so this line cannot drift from what the app does
         setStats({ ops: ops.operations.length, stages: new Set(ops.operations.map((o) => o.stage)).size });
         setRecent(rec.recent);
@@ -197,7 +199,7 @@ export function Connect() {
             <span className="text-sm text-fg-dim">Drop a recording or an expression dataset</span>
             <span className="text-2xs leading-relaxed text-fg-faint">{FORMATS}</span>
             <span className="text-2xs leading-relaxed text-fg-faint">{OMICS_FORMATS}</span>
-            <span className="text-2xs text-fg-faint/80">the format picks the workbench</span>
+            <span className="text-2xs text-fg-faint">the format picks the workbench</span>
             <input
               ref={fileRef}
               type="file"

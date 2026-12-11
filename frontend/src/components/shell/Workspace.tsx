@@ -1,3 +1,4 @@
+import { PrepStepper } from "./PrepStepper";
 import { useEffect } from "react";
 import { Ribbon } from "./Ribbon";
 import { ContainerStrip } from "./ContainerStrip";
@@ -38,6 +39,8 @@ export function Workspace({ page, onNewSession }: { page: Page; onNewSession: ()
 
   // a maximized pane never survives a container switch, it'd be maximized nowhere
   useEffect(() => { setMaximized(null); }, [page, setMaximized]);
+  const setClockMode = useStore((s) => s.setClockMode);
+  useEffect(() => { setClockMode(RECORDING_TIME.has(page) || page === "pipeline" ? "recording" : "trials"); }, [page, setClockMode]);
   // the route is the container: keep the store's idea of "active" in step, so
   // the palette filters its operations to the thing actually on screen
   useEffect(() => {
@@ -47,14 +50,15 @@ export function Workspace({ page, onNewSession }: { page: Page; onNewSession: ()
   return (
     <div className="flex h-full min-h-0 w-full flex-col bg-bg">
       <Ribbon onNewSession={onNewSession} />
+      {page !== "pipeline" && <PrepStepper page={page} />}
       <div className="relative min-h-0 flex-1">
         <Viewport page={page} />
         <SelectionBar />
       </div>
-      {/* the clock belongs to the recording, so it follows every container that
-          shares its time base. Evoked and TFR are epoch-relative and Pipeline has
-          no time axis at all, so a transport on those three would be a lie. */}
-      {RECORDING_TIME.has(page) && <TimeBar page={page} />}
+      {/* one clock for the session. On Epochs, Evoked and TFR the same player
+          steps trials instead of windows (see TimeBar); only Pipeline has no
+          time axis, so only it goes without. */}
+      {page !== "pipeline" && <TimeBar page={page} trials={!RECORDING_TIME.has(page)} />}
       <ContainerStrip page={page} />
     </div>
   );

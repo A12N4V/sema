@@ -26,3 +26,8 @@ bench/out/
 
 # Plethos/Karyon runs and uploaded inputs (data, not source)
 omics-data/
+
+# static build outputs (scripts/build_static.sh, scripts/snapshot_omics.py)
+frontend/public/py/
+frontend/public/snapshot/
+omics-snapshot.zip

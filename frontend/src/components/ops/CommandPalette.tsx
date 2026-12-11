@@ -10,6 +10,7 @@ import { ParamForm, type JsonSchema } from "./ParamForm";
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const caps = useCapabilities();
   const [ops, setOps] = useState<OpSchema[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<OpSchema | null>(null);
   const [busy, setBusy] = useState(false);
@@ -22,11 +23,12 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     api.listOps().then((r) => {
       setOps(r.operations);
+      setLoaded(true);
       if (paletteOpId) {
         const op = r.operations.find((o) => o.id === paletteOpId);
         if (op) setSelected(op);
       }
-    }).catch(() => setOps([]));
+    }).catch(() => { setOps([]); setLoaded(true); });
     const t = setTimeout(() => inputRef.current?.focus(), 30);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -108,7 +110,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
           </div>
         ) : (
           <div className="overflow-y-auto py-1">
-            {groups.length === 0 && <p className="px-4 py-6 text-center text-xs text-fg-faint">No matching operations.</p>}
+            {groups.length === 0 && <p className="px-4 py-6 text-center text-xs text-fg-faint">{loaded ? "No matching operations." : "Loading operations…"}</p>}
             {groups.map(([stage, list]) => (
               <div key={stage} className="mb-1">
                 <div className="px-3 pb-0.5 pt-2 text-2xs uppercase tracking-wide text-fg-faint">{stage}</div>

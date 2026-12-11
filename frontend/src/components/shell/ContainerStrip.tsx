@@ -56,13 +56,13 @@ export function ContainerStrip({ page }: { page: Page }) {
   const prepState = useStore((s) => s.prepState);
   const prepProgress = useStore((s) => s.prepProgress);
   const prepDetail = useStore((s) => s.prepDetail);
+  // phone: an icon tab bar, each tab an equal share of the width, the name in its label
+  const phone = useMediaQuery("(max-width: 899px)");
   if (!session) return null;
 
   const live = new Set(graph.map((n) => n.id));
   const labelFor = (id?: string) => graph.find((n) => n.id === id)?.label;
   const go = (p: Page) => navigate(sessionPath(session.session_id, p));
-  // phone: an icon tab bar, each tab an equal share of the width, the name in its label
-  const phone = useMediaQuery("(max-width: 899px)");
 
   return (
     <div className="relative flex h-8 shrink-0 items-stretch gap-0.5 overflow-x-auto border-t border-seam bg-bg px-1.5 max-[899px]:h-12 max-[899px]:px-0.5">
@@ -87,15 +87,8 @@ export function ContainerStrip({ page }: { page: Page }) {
             aria-current={page === c.page ? "page" : undefined}
             aria-label={c.label}
             title={exists ? labelFor(c.container) ?? c.hint : `${c.label}: ${c.hint}`}
-            className={clsx(
-              "flex shrink-0 items-center gap-1.5 rounded-t-sm px-2.5 text-xs transition-colors",
-              "max-[899px]:min-w-11 max-[899px]:flex-1 max-[899px]:justify-center max-[899px]:px-0",
-              page === c.page
-                ? "bg-panel font-medium text-fg shadow-[inset_0_1px_0_var(--color-accent)]"
-                : exists
-                  ? "text-fg-dim hover:bg-panel-2/60 hover:text-fg"
-                  : "text-fg-faint hover:text-fg-dim",
-            )}
+            data-absent={exists ? undefined : ""}
+            className="tab max-[899px]:min-w-11 max-[899px]:flex-1 max-[899px]:px-0"
           >
             <Icon size={phone ? 17 : 11} className="shrink-0" />
             {/* full words wherever they fit. An abbreviated chip ("Epo", "Evo")
@@ -134,11 +127,8 @@ export function ContainerStrip({ page }: { page: Page }) {
         aria-label="Pipeline"
         title="Provenance, branches and export"
         className={clsx(
-          "flex shrink-0 items-center gap-1.5 rounded-t-sm px-2.5 text-xs transition-colors",
+          "tab shrink-0 gap-1.5",
           "max-[899px]:min-w-11 max-[899px]:flex-1 max-[899px]:justify-center max-[899px]:px-0",
-          page === "pipeline"
-            ? "bg-panel font-medium text-fg shadow-[inset_0_1px_0_var(--color-accent)]"
-            : "text-fg-dim hover:bg-panel-2/60 hover:text-fg",
         )}
       >
         {leaves.length > 1 ? <GitBranch size={phone ? 17 : 11} /> : <GitBranch size={phone ? 17 : 11} className="opacity-50" />}

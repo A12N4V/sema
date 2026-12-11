@@ -86,7 +86,7 @@ export function Palette() {
                         className={clsx("flex w-full items-baseline gap-2 px-4 py-1.5 text-left text-xs", i === sel ? "bg-panel-2 text-fg" : "text-fg-dim hover:bg-panel-2/60")}>
                   <span className="min-w-0 flex-1 truncate">{it.label}</span>
                   {it.hint && <span className="mono shrink-0 truncate text-2xs text-fg-faint">{it.hint}</span>}
-                  <span className="mono shrink-0 text-2xs text-fg-faint/60">{it.group}</span>
+                  <span className="mono shrink-0 text-2xs text-fg-faint">{it.group}</span>
                 </button>
               ))}
               {!shown.length && <div className="px-4 py-3 text-xs text-fg-faint">Nothing matches.</div>}

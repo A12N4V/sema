@@ -12,6 +12,11 @@ export function StaticFigure({ src, alt, cmd }: { src: string; alt: string; cmd?
   const last = useRef<{ x: number; y: number; d?: number } | null>(null);
   const lastTap = useRef(0);
 
+  const zoom = (cx: number, cy: number, f: number) => setT((o) => {
+    const s = Math.min(20, Math.max(1, o.s * f));
+    const k = s / o.s;
+    return s === 1 ? { s: 1, x: 0, y: 0 } : { s, x: cx - (cx - o.x) * k, y: cy - (cy - o.y) * k };
+  });
   useEffect(() => setT({ s: 1, x: 0, y: 0 }), [src]);
   useEffect(() => {
     if (!cmd) return;
@@ -20,11 +25,6 @@ export function StaticFigure({ src, alt, cmd }: { src: string; alt: string; cmd?
     else zoom(r.width / 2, r.height / 2, cmd.op === "in" ? 1.4 : 1 / 1.4);
   }, [cmd]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const zoom = (cx: number, cy: number, f: number) => setT((o) => {
-    const s = Math.min(20, Math.max(1, o.s * f));
-    const k = s / o.s;
-    return s === 1 ? { s: 1, x: 0, y: 0 } : { s, x: cx - (cx - o.x) * k, y: cy - (cy - o.y) * k };
-  });
   useEffect(() => {
     const el = box.current!;
     const w = (e: WheelEvent) => { e.preventDefault(); const r = el.getBoundingClientRect(); zoom(e.clientX - r.left, e.clientY - r.top, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002))); };

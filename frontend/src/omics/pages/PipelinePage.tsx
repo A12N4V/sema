@@ -30,8 +30,7 @@ export function PipelinePage() {
         <div className="flex h-8 shrink-0 items-stretch border-b border-seam" role="tablist">
           {PANES.map((p) => (
             <button key={p.id} role="tab" aria-selected={pane === p.id} onClick={() => setPane(p.id)}
-                    className={clsx("flex flex-1 items-center justify-center gap-1 border-b text-xs",
-                      pane === p.id ? "border-accent text-fg" : "border-transparent text-fg-faint")}>
+                    className="tab flex-1">
               <p.icon size={12} />{p.label}
             </button>
           ))}
@@ -54,7 +53,7 @@ export function PipelinePage() {
             const P = PANES.find((p) => p.id === c)!;
             return (
               <button key={c} onClick={() => setCenter(c)}
-                      className={clsx("flex items-center gap-1.5 border-b px-2.5 text-sm", center === c ? "border-accent text-fg" : "border-transparent text-fg-faint hover:text-fg-dim")}>
+                      className={clsx("flex items-center gap-1.5 px-2.5 text-sm", center === c ? "font-semibold text-accent" : "text-fg-dim hover:text-fg")}>
                 <P.icon size={12} />{P.label}
               </button>
             );

@@ -47,18 +47,19 @@ export function Segmented<T extends string>({
   size?: "xs" | "sm";
 }) {
   return (
-    <div className="inline-flex overflow-hidden rounded-xs border border-seam text-2xs">
+    <div role="group" className="inline-flex overflow-hidden rounded-xs border border-seam text-xs">
       {options.map((o, i) => (
         <button
           key={o.value}
           onClick={() => onChange(o.value)}
+          aria-pressed={value === o.value}
           className={clsx(
             i > 0 && "border-l border-seam",
-            size === "xs" ? "px-1.5 py-0.5" : "px-2 py-1",
-            "transition-colors",
+            size === "xs" ? "min-h-[22px] px-2" : "min-h-6 px-2.5",
+            "transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",
             value === o.value
               ? "bg-accent/15 font-medium text-accent"
-              : "text-fg-faint hover:text-fg-dim",
+              : "text-fg-dim hover:bg-panel-2/60 hover:text-fg",
           )}
         >
           {o.label}

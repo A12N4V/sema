@@ -1,4 +1,3 @@
-import { clsx } from "clsx";
 import { CircleDot, Database, Dna, FileText, Fingerprint, History, Lock, Network, PieChart, ScatterChart, Shapes, Tags, Workflow as WorkflowIcon } from "lucide-react";
 import { usePage, useStore } from "../store";
 import { useMedia } from "../lib/useMedia";
@@ -41,10 +40,9 @@ export function NounStrip() {
     <button key={id} onClick={() => live && go(id)} aria-current={page === id ? "page" : undefined} disabled={!live}
             aria-label={label}
             title={live ? `${label}: ${QUESTIONS[id] ?? hint ?? ""}` : `${label}: ${hint}`}
-            className={clsx("flex shrink-0 items-center gap-1.5 rounded-t-sm px-2.5 text-xs transition-colors",
-              // phone: an icon tab bar, every tab the same width, the question in the tooltip and label
-              "max-[899px]:min-w-10 max-[899px]:flex-1 max-[899px]:justify-center max-[899px]:px-0",
-              page === id ? "bg-panel font-medium text-fg shadow-[inset_0_1px_0_var(--color-accent)]" : live ? "text-fg-dim hover:bg-panel-2/60 hover:text-fg" : "cursor-default text-fg-faint/60")}>
+            data-absent={live ? undefined : ""}
+            // phone: an icon tab bar, every tab the same width, the question in the tooltip and label
+            className="tab disabled:cursor-default max-[899px]:min-w-10 max-[899px]:flex-1 max-[899px]:px-0">
       {live ? <Icon size={narrow ? 17 : 12} /> : <Lock size={narrow ? 15 : 11} />}
       {!narrow && label}
     </button>

@@ -1,9 +1,11 @@
 name: pages
 
-# The static frontend at https://a12n4v.github.io/sema/. Pages serves files
-# only, so the Python API (MNE, scanpy, pydeseq2) runs elsewhere: set the repo
-# variable SEMA_API_ORIGIN to it (e.g. https://<user>-sema.hf.space) and allow
-# https://a12n4v.github.io in that server's SEMA_CORS_ORIGINS.
+# The serverless Sema at https://a12n4v.github.io/sema/. No backend: EEG runs on
+# MNE-Python inside the visitor's browser (Pyodide, see backend/app/browser.py),
+# and the omics workbenches show a recorded run. That recording is too large for
+# git, so it lives on the release tagged `snapshot` as omics-snapshot.zip:
+#   python scripts/snapshot_omics.py && (cd frontend/public && zip -qr ../../omics-snapshot.zip snapshot)
+#   gh release create snapshot omics-snapshot.zip   (or: gh release upload snapshot omics-snapshot.zip --clobber)
 
 on:
   push:
@@ -31,14 +33,18 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
         working-directory: frontend
-      - run: npx vite build
-        working-directory: frontend
+      - name: omics snapshot (optional)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release download snapshot -p omics-snapshot.zip -D "$RUNNER_TEMP"; then
+            unzip -q "$RUNNER_TEMP/omics-snapshot.zip" -d frontend/public
+          else
+            echo "no snapshot release; omics workbenches will be empty"
+          fi
+      - run: scripts/build_static.sh
         env:
           SEMA_BASE: /sema/
-          VITE_API_ORIGIN: ${{ vars.SEMA_API_ORIGIN }}
-      # Pages has no SPA fallback: an unknown path (a deep link like /sema/p/<run>)
-      # gets 404.html, so make that the app too.
-      - run: cp frontend/dist/index.html frontend/dist/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: frontend/dist

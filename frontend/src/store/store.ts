@@ -382,6 +382,20 @@ interface SettingsSlice {
   setPaletteOpen: (open: boolean) => void;
   /** Open the palette pre-selected to one operation: the toolbar's one-click path. */
   openOp: (opId: string) => void;
+  /** "Show me what step #seq did": the Visuals card switches to Before/after
+   *  on that step. `compareTick` bumps so asking twice for the same step works. */
+  compareSeq: number | null;
+  compareTick: number;
+  /** What the shared clock steps through: the whole recording (Raw, ICA,
+   *  Source) or the trials (Epochs, Evoked, TFR), where play skips the gaps
+   *  between trials and ←/→ step one trial. Set by the workspace per container. */
+  clockMode: "recording" | "trials";
+  setClockMode: (m: "recording" | "trials") => void;
+  /** A request not yet picked up by a mounted card (it may be mounting now,
+   *  after a route change); the first card to mount takes it. */
+  comparePending: boolean;
+  requestCompare: (seq: number | null) => void;
+  takeCompare: () => void;
 }
 
 const settingsSlice: StateCreator<Store, [], [], SettingsSlice> = (set, get) => {
@@ -409,6 +423,13 @@ const settingsSlice: StateCreator<Store, [], [], SettingsSlice> = (set, get) => 
     setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
     setPaletteOpen: (paletteOpen) => set({ paletteOpen, ...(paletteOpen ? {} : { paletteOpId: null }) }),
     openOp: (paletteOpId) => set({ paletteOpen: true, paletteOpId }),
+    compareSeq: null,
+    compareTick: 0,
+    clockMode: "recording",
+    setClockMode: (clockMode) => set({ clockMode }),
+    comparePending: false,
+    requestCompare: (compareSeq) => set({ compareSeq, compareTick: get().compareTick + 1, comparePending: true }),
+    takeCompare: () => set({ comparePending: false }),
   };
 };
 

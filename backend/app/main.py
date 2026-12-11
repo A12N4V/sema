@@ -60,8 +60,15 @@ app.include_router(analysis.router)
 
 # Plethos (bulk RNA-seq) and Karyon (snRNA-seq) live in their own sub-app:
 # runs on disk and a ledger per run, not in-memory MNE sessions.
-from app.omics.main import app as omics_app  # noqa: E402
-app.mount("/omics", omics_app)
+# Optional: the browser build (Pyodide) and a minimal install run without the
+# omics stack, so a missing engine drops the sub-app instead of the whole API.
+try:
+    from app.omics.main import app as omics_app  # noqa: E402
+except ImportError as _e:  # pragma: no cover - exercised by the static build
+    import logging
+    logging.getLogger("sema").warning("omics workbenches unavailable: %s", _e)
+else:
+    app.mount("/omics", omics_app)
 
 
 @app.get("/api/health")

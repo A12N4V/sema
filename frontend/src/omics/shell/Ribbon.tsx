@@ -40,8 +40,7 @@ export function Ribbon() {
         <div className="flex min-w-0 items-stretch gap-0.5" role="tablist" aria-label="Ribbon">
           {tabs.map((t) => (
             <button key={t.id} role="tab" aria-selected={ribbon.open && ribbon.tab === t.id} onClick={() => pick(t.id)}
-                    className={clsx("shrink-0 rounded-t-sm px-2.5 text-sm transition-colors",
-                      ribbon.open && ribbon.tab === t.id ? "bg-panel font-medium text-fg" : "text-fg-faint hover:bg-panel-2/60 hover:text-fg-dim")}>
+                    className="tab">
               {t.label}
             </button>
           ))}

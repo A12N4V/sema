@@ -193,7 +193,7 @@ export function GroupsPlot({ spec, s, zkey }: P) {
   const m = spec.metrics[metric];
   const mode = (s.mode as string) || spec.mode || "box";
   const logy = !!s.log, showPts = s.points !== false;
-  const order: string[] = spec.groupOrder ?? [...new Set<string>(m.group)];
+  const order: string[] = useMemo(() => spec.groupOrder ?? [...new Set<string>(m.group)], [spec.groupOrder, m.group]);
 
   const d = useMemo(() => {
     const cats = [...new Set<string>(m.x)];
@@ -248,7 +248,7 @@ export function GroupsPlot({ spec, s, zkey }: P) {
         }
         const mx = Math.max(...dens) || 1;
         ctx.fillStyle = c; ctx.globalAlpha = 0.35; ctx.beginPath();
-        dens.forEach((dd, k) => { const y = v.py(lo + ((hi - lo) * k) / steps); const w = (dd / mx) * hw; k ? ctx.lineTo(cx + w, y) : ctx.moveTo(cx + w, y); });
+        dens.forEach((dd, k) => { const y = v.py(lo + ((hi - lo) * k) / steps); const w = (dd / mx) * hw; if (k) ctx.lineTo(cx + w, y); else ctx.moveTo(cx + w, y); });
         for (let k = steps; k >= 0; k--) ctx.lineTo(cx - (dens[k] / mx) * hw, v.py(lo + ((hi - lo) * k) / steps));
         ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
         ctx.strokeStyle = p.fg; ctx.beginPath(); ctx.moveTo(cx - hw * 0.3, v.py(q(b.vals, 0.5))); ctx.lineTo(cx + hw * 0.3, v.py(q(b.vals, 0.5))); ctx.stroke();
@@ -467,9 +467,12 @@ export function GenePlot({ spec, s, zkey }: P) {
 }
 
 // ================================================================== histogram
+/** A stable empty array, so a missing field does not change hook deps every render. */
+const NONE: never[] = [];
+
 export function HistogramPlot({ spec, s, zkey }: P) {
   const logY = !!s.log;
-  const edges: number[] = spec.edges ?? [], counts: number[] = spec.counts ?? [];
+  const edges: number[] = spec.edges ?? NONE, counts: number[] = spec.counts ?? NONE;
   const [cut, setCut] = useState<number | null>(spec.cutDefault ?? null);
   useEffect(() => { setCut(spec.cutDefault ?? null); }, [spec.column]); // eslint-disable-line react-hooks/exhaustive-deps
   const above = useMemo(() => {
@@ -504,7 +507,7 @@ export function HistogramPlot({ spec, s, zkey }: P) {
         ctx.fillText(`${spec.column} ≥ ${fmt(cut)} · ${above ?? 0} genes`, Math.min(px + 6, v.l + v.w - 150), v.t + 6);
       }
     }
-  }, [edges, counts, cut, above, logY, yOf, spec.column]);
+  }, [edges, counts, cut, above, yOf, spec.column]);
   const hit = useCallback((px: number, py: number, v: View): Hit | null => {
     const i = Math.floor((v.ix(px) - edges[0]) / ((edges[edges.length - 1] - edges[0]) / counts.length));
     if (i < 0 || i >= counts.length) return null;
@@ -565,7 +568,7 @@ export function DotPlotPlot({ spec, s, zkey }: P) {
 // ================================================================== overlap matrix
 export function OverlapPlot({ spec, s, zkey }: P) {
   const showVals = !!s.values;
-  const sets: string[] = spec.sets ?? [], z: (number | null)[][] = spec.z ?? [];
+  const sets: string[] = spec.sets ?? NONE, z: (number | null)[][] = spec.z ?? NONE;
   const max = useMemo(() => Math.max(1, ...z.flat().map((v) => v ?? 0)), [z]);
   const home = useMemo(() => ({ x0: -0.5, x1: sets.length - 0.5, y0: -0.5, y1: sets.length - 0.5 }), [sets.length]);
   const draw = useCallback((ctx: CanvasRenderingContext2D, v: View) => {

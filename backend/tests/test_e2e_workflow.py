@@ -249,3 +249,24 @@ def test_missing_session_is_404(client: TestClient):
 
 def test_health(client: TestClient):
     assert client.get("/api/health").status_code == 200
+
+
+def test_psd_compare_before_after(client: TestClient, sid: str):
+    """The before/after card: a step's spectrum against the state it was applied to."""
+    none = client.get(f"/api/sessions/{sid}/spectral/psd-compare").json()
+    assert none["step"] is None and none["steps"] == []
+
+    run_op(client, sid, "notch", freqs=[50.0])
+    run_op(client, sid, "filter", l_freq=1.0, h_freq=30.0)
+    r = client.get(f"/api/sessions/{sid}/spectral/psd-compare").json()
+    assert r["step"]["op"] == "filter" and len(r["steps"]) == 2
+    assert r["before_label"] == r["steps"][0]["label"]
+    assert len(r["freqs"]) == len(r["before"]["mean"]) == len(r["after"]["mean"])
+    assert r["band_change_db"]["gamma"] < -3  # a 30 Hz low-pass removes gamma
+
+    first = r["steps"][0]["seq"]
+    n = client.get(f"/api/sessions/{sid}/spectral/psd-compare", params={"seq": first}).json()
+    assert n["step"]["op"] == "notch" and n["before_label"] == "original recording"
+    o = client.get(f"/api/sessions/{sid}/spectral/psd-compare", params={"baseline": "original"}).json()
+    assert o["before_label"] == "original recording"
+    assert client.get(f"/api/sessions/{sid}/spectral/psd-compare", params={"seq": 999}).status_code == 404

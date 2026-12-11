@@ -162,7 +162,7 @@ describe("gates tell the truth about what can run", () => {
 
   it("blocks source localisation without electrode positions", () => {
     setSituation("no-montage");
-    openTab("Source");
+    openTab("Localize");
     expect(isDisabled(/Compute at cursor/)).toBe(true);
   });
 });

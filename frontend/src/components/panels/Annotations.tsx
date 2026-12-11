@@ -38,7 +38,7 @@ export function Annotations() {
     { enabled: !!id, label: "Annotations" },
   );
 
-  const items = data?.annotations ?? [];
+  const items = useMemo(() => data?.annotations ?? [], [data]);
   const counts = useMemo(() => {
     const out: Record<string, number> = {};
     for (const a of items) out[a.description] = (out[a.description] ?? 0) + 1;
